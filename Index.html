@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML/CSS/JS Code Runner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #2d2d30;
+            padding: 15px 20px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #cccccc;
+        }
+
+        .run-button {
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .run-button:hover {
+            background-color: #1177bb;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            width: 50%;
+            border-right: 1px solid #3e3e42;
+        }
+
+        .editor-tabs {
+            display: flex;
+            background-color: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        .editor-tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            background-color: #2d2d30;
+            border-right: 1px solid #3e3e42;
+            font-size: 14px;
+        }
+
+        .editor-tab.active {
+            background-color: #1e1e1e;
+            color: #ffffff;
+        }
+
+        .editor {
+            flex: 1;
+            overflow: auto;
+            background-color: #1e1e1e;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border: none;
+            padding: 15px;
+            resize: none;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            outline: none;
+            tab-size: 4;
+        }
+
+        .preview-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: white;
+        }
+
+        .preview-header {
+            padding: 10px 15px;
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .preview {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+            background-color: white;
+            color: #333;
+        }
+
+        .status-bar {
+            background-color: #007acc;
+            color: white;
+            padding: 5px 15px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Syntax highlighting for code */
+        .html-tag {
+            color: #569cd6;
+        }
+
+        .html-attr {
+            color: #9cdcfe;
+        }
+
+        .html-string {
+            color: #ce9178;
+        }
+
+        .css-selector {
+            color: #d7ba7d;
+        }
+
+        .css-property {
+            color: #9cdcfe;
+        }
+
+        .css-value {
+            color: #ce9178;
+        }
+
+        .js-keyword {
+            color: #569cd6;
+        }
+
+        .js-function {
+            color: #dcdcaa;
+        }
+
+        .js-string {
+            color: #ce9178;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Code Runner</h1>
+        <button class="run-button" id="runButton">Run Code</button>
+    </div>
+
+    <div class="container">
+        <div class="editor-container">
+            <div class="editor-tabs">
+                <div class="editor-tab active" data-tab="html">HTML</div>
+                <div class="editor-tab" data-tab="css">CSS</div>
+                <div class="editor-tab" data-tab="js">JavaScript</div>
+            </div>
+            <div class="editor">
+                <textarea id="htmlEditor" spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My Page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Hello, World!&lt;/h1&gt;
+    &lt;p&gt;This is a simple HTML page.&lt;/p&gt;
+    &lt;button id="demoButton"&gt;Click Me!&lt;/button&gt;
+    &lt;div id="output"&gt;&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+                <textarea id="cssEditor" spellcheck="false" style="display: none;">body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+h1 {
+    color: #2c3e50;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+}
+
+p {
+    line-height: 1.6;
+    color: #34495e;
+}
+
+button {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background-color: #2980b9;
+}
+
+#output {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #ecf0f1;
+    border-radius: 4px;
+}</textarea>
+                <textarea id="jsEditor" spellcheck="false" style="display: none;">document.getElementById('demoButton').addEventListener('click', function() {
+    const output = document.getElementById('output');
+    const now = new Date();
+    output.innerHTML = `<p>Button clicked at: ${now.toLocaleTimeString()}</p>`;
+    
+    // Create a new element
+    const newElement = document.createElement('div');
+    newElement.textContent = `Event #${output.children.length + 1}`;
+    newElement.style.padding = '5px';
+    newElement.style.margin = '5px 0';
+    newElement.style.backgroundColor = '#d6eaf8';
+    
+    output.appendChild(newElement);
+});
+
+// Simple counter
+let count = 0;
+setInterval(() => {
+    count++;
+    const counterElement = document.getElementById('counter');
+    if (counterElement) {
+        counterElement.textContent = `Counter: ${count}`;
+    } else {
+        const counter = document.createElement('p');
+        counter.id = 'counter';
+        counter.textContent = `Counter: ${count}`;
+        document.body.appendChild(counter);
+    }
+}, 1000);</textarea>
+            </div>
+        </div>
+
+        <div class="preview-container">
+            <div class="preview-header">Output Preview</div>
+            <div class="preview" id="preview"></div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <div>HTML/CSS/JS Code Runner</div>
+        <div>Ready</div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        const tabs = document.querySelectorAll('.editor-tab');
+        const editors = {
+            html: document.getElementById('htmlEditor'),
+            css: document.getElementById('cssEditor'),
+            js: document.getElementById('jsEditor')
+        };
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                // Hide all editors
+                Object.values(editors).forEach(editor => editor.style.display = 'none');
+                
+                // Activate clicked tab
+                tab.classList.add('active');
+                const tabName = tab.getAttribute('data-tab');
+                editors[tabName].style.display = 'block';
+            });
+        });
+
+        // Run code functionality
+        const runButton = document.getElementById('runButton');
+        const preview = document.getElementById('preview');
+
+        function runCode() {
+            const htmlCode = editors.html.value;
+            const cssCode = editors.css.value;
+            const jsCode = editors.js.value;
+            
+            // Create a new iframe to isolate the code execution
+            const iframe = document.createElement('iframe');
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            iframe.style.border = 'none';
+            
+            // Clear the preview and add the iframe
+            preview.innerHTML = '';
+            preview.appendChild(iframe);
+            
+            // Write the code to the iframe
+            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+            iframeDoc.open();
+            iframeDoc.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>${cssCode}</style>
+                </head>
+                <body>
+                    ${htmlCode}
+                    <script>${jsCode}<\/script>
+                </body>
+                </html>
+            `);
+            iframeDoc.close();
+        }
+
+        runButton.addEventListener('click', runCode);
+        
+        // Run code on initial load
+        window.addEventListener('load', runCode);
+        
+        // Auto-run when code changes (optional)
+        Object.values(editors).forEach(editor => {
+            editor.addEventListener('input', runCode);
+        });
+    </script>
+</body>
+</html>
